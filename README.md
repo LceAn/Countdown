@@ -1,72 +1,97 @@
 # Countdown
 
-一个无需后端的年度倒计时页面，显示距离下一年的剩余时间和当前年度进度，并支持浅色/渐变主题切换。
+> A backend-free New Year countdown page that shows the remaining time and the current year's progress, with a light / gradient theme toggle.
 
-[在线预览](https://lcean.github.io/Countdown/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node.js 18+](https://img.shields.io/badge/node-18%2B-339933.svg)](https://nodejs.org/)
+[![Test](https://github.com/LceAn/Countdown/actions/workflows/test.yml/badge.svg)](https://github.com/LceAn/Countdown/actions/workflows/test.yml)
 
-## 特点
+English · [简体中文](README.zh-CN.md)
 
-- 根据浏览器当前年份自动生成下一年目标，不需要每年手动改日期
-- 展示天、小时、分钟和秒
-- 展示当前年度进度并自动限制在 `0%` 到 `100%`
-- 使用 `localStorage` 保存主题选择
-- 纯 HTML、CSS 和 JavaScript，可直接静态托管
+**Live preview:** <https://lcean.github.io/Countdown/>
 
-## 使用
+![Countdown page screenshot](screenshot.png)
 
-克隆仓库后直接打开 `index.html`，或使用任意静态文件服务器：
+Countdown is a single static page built with plain HTML, CSS and JavaScript. It counts down to midnight on 1 January of the next year, shows how much of the current year has elapsed, and lets the visitor switch between a gradient and a light theme. Because the target date is derived from the browser's clock, the page keeps working across New Year without manual edits. Drop the files on any static host and it runs.
+
+## Features
+
+- The target date is generated from the browser's current year, so the countdown rolls over to the next year automatically.
+- Shows remaining days, hours, minutes and seconds, refreshed every second.
+- Shows a progress bar for the current year, computed from 1 January to 1 January and clamped to the 0%–100% range.
+- Gradient theme by default, with a light theme toggle; the choice is stored in `localStorage` under `countdown-theme`.
+- Handles the finished state by zeroing the timer, showing a completion message and marking the card as ended.
+- Optional seconds display and progress bar through configuration flags.
+- No backend, no build step and no third-party runtime dependencies.
+
+## Quick Start
+
+Open `index.html` directly in a browser, or serve the repository with any static file server:
 
 ```bash
 python -m http.server 8000
 ```
 
-随后访问 `http://127.0.0.1:8000`。
+Then visit <http://127.0.0.1:8000>.
 
-## 自定义
+## Configuration
 
-默认配置位于 `js/config.js`：
+The active configuration is created in `js/config.js`:
 
 ```javascript
 const CONFIG = CountdownTime.createYearConfig();
 ```
 
-如需固定活动日期，可改为普通对象，保留以下字段：`title`、`targetDate`、`message`、`completedMessage`、`defaultTheme`、`showSeconds`、`showProgress` 和 `yearProgress`。
+To pin a fixed event date, replace the call with a plain object that keeps the same keys. `createYearConfig()` produces:
 
-日期计算纯函数位于 `js/time-utils.js`，浏览器界面逻辑位于 `js/countdown.js`。
+| Key | Default | Purpose |
+| --- | ------- | ------- |
+| `title` | `` `${targetYear} 新年倒计时` `` | Heading shown at the top of the page. |
+| `targetDate` | `` `${targetYear}-01-01T00:00:00` `` | The moment the countdown counts down to. |
+| `message` | `` `距离 ${targetYear} 年还有` `` | Text shown while the countdown is running. |
+| `completedMessage` | celebration text for the target year | Text shown once the target time is reached. |
+| `defaultTheme` | `'gradient'` | Initial theme when nothing is stored in `localStorage`. |
+| `showSeconds` | `true` | Set to `false` to hide the seconds unit. |
+| `showProgress` | `true` | Set to `false` to hide the progress bar. |
+| `yearProgress` | `{ startDate, endDate }` | Range used for the progress bar; defaults to the start of the current year and the start of the next. |
 
-## 验证
+All on-page text (labels, title, messages) is currently in Simplified Chinese and is set in `js/config.js`, `js/time-utils.js` and `index.html`. Edit those strings to translate the page.
 
-需要 Node.js 18 或更高版本：
+Date logic lives in `js/time-utils.js` as pure functions (`createYearConfig`, `calculateRemaining`, `calculateProgress`). Browser behaviour — DOM updates, theme toggling and the one-second timer — lives in `js/countdown.js`.
+
+## Project Structure
+
+```text
+index.html               Page markup and script includes
+css/styles.css           Gradient and light theme styles
+js/time-utils.js         Pure date helpers (year config, remaining time, progress)
+js/config.js             Active configuration
+js/countdown.js          DOM updates, theme toggle and timer
+test/
+  time-utils.test.js     Node.js built-in test runner suite
+.github/workflows/
+  test.yml               CI: runs npm test on Node.js 22
+screenshot.png           Screenshot used in this README
+CHANGELOG.md             Change history
+ROADMAP.md               Planned updates
+LICENSE                  MIT license
+```
+
+## Testing
+
+Requires Node.js 18 or newer.
 
 ```bash
 npm test
 ```
 
-测试覆盖年度自动切换、剩余时间拆分和进度范围。
+`npm test` runs `node --test`, which executes `test/time-utils.test.js`. The tests cover automatic targeting of the next calendar year, the split of remaining time into days, hours, minutes and seconds, and clamping of the progress value to 0–100. GitHub Actions (`.github/workflows/test.yml`) runs the same command on Node.js 22 for every push and pull request.
 
-## 目录
+## Documentation
 
-- `index.html`：页面入口
-- `css/styles.css`：页面样式
-- `js/time-utils.js`：日期计算函数
-- `js/config.js`：当前配置
-- `js/countdown.js`：DOM 更新与主题交互
-- `test/`：Node.js 内置测试
+- [CHANGELOG.md](CHANGELOG.md) — change history
+- [ROADMAP.md](ROADMAP.md) — planned updates
 
-<!-- repo-readme-standard:v1 -->
-## 仓库维护信息
+## License
 
-- 项目类型：静态网页工具
-- 当前状态：维护中
-- 可见性：public
-- 维护节奏：每年跨年后检查在线页面和浏览器兼容性
-- 相关仓库：未发现功能相同、可直接合并的仓库
-- 许可：当前仓库没有根目录 `LICENSE`，再分发前需先确认许可边界
-- 维护边界：归档、删除、历史重写或强制推送需单独确认
-
----
-
-## 文档
-
-- [CHANGELOG.md](CHANGELOG.md) — 更新日志
-- [ROADMAP.md](ROADMAP.md) — 未来更新计划
+MIT — see [LICENSE](LICENSE).

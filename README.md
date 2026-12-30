@@ -14,6 +14,8 @@ English · [简体中文](README.zh-CN.md)
 
 Countdown is a single static page built with plain HTML, CSS and JavaScript. It counts down to midnight on 1 January of the next year, shows how much of the current year has elapsed, and lets the visitor switch between a gradient and a light theme. Because the target date is derived from the browser's clock, the page keeps working across New Year without manual edits. Drop the files on any static host and it runs.
 
+If the browser blocks local storage, the clock still runs. Theme changes then last until the page reloads.
+
 ## Features
 
 - The target date is generated from the browser's current year, so the countdown rolls over to the next year automatically.

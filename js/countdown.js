@@ -49,7 +49,12 @@ class Countdown {
     }
 
     initTheme() {
-        const savedTheme = localStorage.getItem('countdown-theme') || this.config.defaultTheme;
+        let savedTheme = this.config.defaultTheme;
+        try {
+            savedTheme = localStorage.getItem('countdown-theme') || savedTheme;
+        } catch {
+            // The browser may block access to storage on a local file.
+        }
         if (savedTheme === 'light') {
             document.documentElement.setAttribute('data-theme', 'light');
             this.elements.themeBtn.textContent = '☀️';
@@ -61,11 +66,15 @@ class Countdown {
         if (currentTheme === 'light') {
             document.documentElement.removeAttribute('data-theme');
             this.elements.themeBtn.textContent = '🌙';
-            localStorage.setItem('countdown-theme', 'gradient');
         } else {
             document.documentElement.setAttribute('data-theme', 'light');
             this.elements.themeBtn.textContent = '☀️';
-            localStorage.setItem('countdown-theme', 'light');
+        }
+        try {
+            const theme = currentTheme === 'light' ? 'gradient' : 'light';
+            localStorage.setItem('countdown-theme', theme);
+        } catch {
+            // Keep the current tab's selection even when it cannot be saved.
         }
     }
 

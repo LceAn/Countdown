@@ -1,137 +1,65 @@
-/**
- * 倒计时核心逻辑
- */
-
 class Countdown {
     constructor(config) {
-        this.config = config;
-        this.elements = {
-            title: document.getElementById('title'),
-            subtitle: document.getElementById('subtitle'),
-            days: document.getElementById('days'),
-            hours: document.getElementById('hours'),
-            minutes: document.getElementById('minutes'),
-            seconds: document.getElementById('seconds'),
-            message: document.getElementById('message'),
-            progressContainer: document.getElementById('progress-container'),
-            progressFill: document.getElementById('progress-fill'),
-            progressPercent: document.getElementById('progress-percent'),
-            themeBtn: document.getElementById('theme-btn')
-        };
-        
-        this.isCompleted = false;
-        this.init();
-    }
-
-    init() {
-        // 设置标题
-        this.elements.title.textContent = this.config.title;
-        
-        // 初始化主题
-        this.initTheme();
-        
-        // 隐藏/显示秒数
-        if (!this.config.showSeconds) {
-            this.elements.seconds.parentElement.style.display = 'none';
-        }
-        
-        // 隐藏/显示进度条
-        if (!this.config.showProgress) {
-            this.elements.progressContainer.style.display = 'none';
-        }
-        
-        // 启动倒计时
+        this.el = Object.fromEntries(['title', 'subtitle', 'days', 'hours', 'minutes', 'seconds',
+            'message', 'progress-container', 'progress-fill', 'progress-percent', 'theme-btn']
+            .map(id => [id, document.getElementById(id)]));
+        let theme = config.defaultTheme;
+        try { theme = localStorage.getItem('countdown-theme') || theme; } catch { /* private mode */ }
+        this.setTheme(theme);
+        this.el['theme-btn'].addEventListener('click', () => {
+            const next = this.light ? 'gradient' : 'light';
+            this.setTheme(next);
+            try { localStorage.setItem('countdown-theme', next); } catch { /* keep in memory */ }
+        });
+        this.configure(config);
         this.update();
         setInterval(() => this.update(), 1000);
-        
-        // 主题切换事件
-        this.elements.themeBtn.addEventListener('click', () => this.toggleTheme());
+        document.addEventListener('visibilitychange', () => this.update());
     }
 
-    initTheme() {
-        let savedTheme = this.config.defaultTheme;
-        try {
-            savedTheme = localStorage.getItem('countdown-theme') || savedTheme;
-        } catch {
-            // The browser may block access to storage on a local file.
-        }
-        if (savedTheme === 'light') {
-            document.documentElement.setAttribute('data-theme', 'light');
-            this.elements.themeBtn.textContent = '☀️';
-        }
+    setTheme(theme) {
+        this.light = theme === 'light';
+        if (this.light) document.documentElement.setAttribute('data-theme', 'light');
+        else document.documentElement.removeAttribute('data-theme');
+        this.el['theme-btn'].title = this.light ? '切换为夜色' : '切换为晨光';
     }
 
-    toggleTheme() {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        if (currentTheme === 'light') {
-            document.documentElement.removeAttribute('data-theme');
-            this.elements.themeBtn.textContent = '🌙';
-        } else {
-            document.documentElement.setAttribute('data-theme', 'light');
-            this.elements.themeBtn.textContent = '☀️';
-        }
-        try {
-            const theme = currentTheme === 'light' ? 'gradient' : 'light';
-            localStorage.setItem('countdown-theme', theme);
-        } catch {
-            // Keep the current tab's selection even when it cannot be saved.
-        }
+    configure(config) {
+        this.config = config;
+        this.el.title.textContent = config.title;
+        this.el.subtitle.textContent = new Date(config.targetDate).toLocaleString('zh-CN', {
+            year: 'numeric', month: 'long', day: 'numeric', weekday: 'short',
+            hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        });
+        this.el.seconds.parentElement.hidden = !config.showSeconds;
+        this.el['progress-container'].hidden = !config.showProgress;
+        this.completed = null;
     }
 
     update() {
         const now = new Date();
-        const remaining = CountdownTime.calculateRemaining(now, this.config.targetDate);
-
-        if (remaining.completed) {
-            this.countdownEnded();
-            return;
+        const config = CountdownTime.resolveAnnual(this.config, now);
+        if (config !== this.config) this.configure(config);
+        const remaining = CountdownTime.calculateRemaining(now, config.targetDate);
+        for (const key of ['days', 'hours', 'minutes', 'seconds']) {
+            const value = String(remaining[key]).padStart(2, '0');
+            if (this.el[key].textContent !== value) this.el[key].textContent = value;
         }
-
-        this.isCompleted = false;
-        this.elements.message.textContent = this.config.message;
-
-        // 更新显示
-        this.elements.days.textContent = this.formatTime(remaining.days);
-        this.elements.hours.textContent = this.formatTime(remaining.hours);
-        this.elements.minutes.textContent = this.formatTime(remaining.minutes);
-        this.elements.seconds.textContent = this.formatTime(remaining.seconds);
-
-        // 更新进度条
-        this.updateProgress(now);
-    }
-
-    formatTime(time) {
-        return time.toString().padStart(2, '0');
-    }
-
-    updateProgress(current) {
-        const percent = CountdownTime.calculateProgress(
-            current,
-            this.config.yearProgress.startDate,
-            this.config.yearProgress.endDate
-        );
-
-        this.elements.progressFill.style.width = `${percent}%`;
-        this.elements.progressPercent.textContent = `${percent.toFixed(2)}%`;
-    }
-
-    countdownEnded() {
-        if (!this.isCompleted) {
-            this.isCompleted = true;
-            this.elements.days.textContent = '00';
-            this.elements.hours.textContent = '00';
-            this.elements.minutes.textContent = '00';
-            this.elements.seconds.textContent = '00';
-            this.elements.message.textContent = this.config.completedMessage;
-            this.elements.progressFill.style.width = '100%';
-            this.elements.progressPercent.textContent = '100%';
-            
-            document.querySelector('.countdown-wrapper').classList.add('countdown-ended');
+        this.el.days.style.setProperty('--digits', this.el.days.textContent.length);
+        if (this.completed !== remaining.completed) {
+            this.completed = remaining.completed;
+            this.el.message.textContent = this.completed ? config.completedMessage : config.message;
+            this.el.title.classList.toggle('complete', this.completed);
+        }
+        const progress = config.yearProgress;
+        const percent = this.completed ? 100 : CountdownTime.calculateProgress(now, progress.startDate, progress.endDate);
+        const text = this.completed ? '100%' : `${Math.min(99.99, percent).toFixed(2)}%`;
+        if (text !== this.el['progress-percent'].textContent) {
+            this.el['progress-fill'].style.width = text;
+            this.el['progress-percent'].textContent = text;
         }
     }
 }
 
-// 初始化倒计时
-document.addEventListener('DOMContentLoaded', () => {
-    new Countdown(CONFIG);
-});
+let clock;
+document.addEventListener('DOMContentLoaded', () => { clock = new Countdown(CONFIG); });

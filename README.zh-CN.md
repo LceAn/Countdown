@@ -12,9 +12,15 @@
 
 ![Countdown 页面截图](screenshot.png)
 
-Countdown 是一个用原生 HTML、CSS 和 JavaScript 编写的单页静态倒计时，倒计时目标固定为下一年 1 月 1 日零点，同时展示当前年度已经过去的比例，并允许访客在渐变与浅色主题之间切换。目标日期根据浏览器当前年份自动生成，跨年后无需手动修改；把文件放到任意静态托管即可运行。
+Countdown 是一个用原生 HTML、CSS 和 JavaScript 编写的单页静态倒计时，默认目标为下一年 1 月 1 日零点，也可以添加个人目标，同时展示当前年度已经过去的比例，并允许访客在渐变与浅色主题之间切换。目标日期根据浏览器当前年份自动生成，跨年后无需手动修改；把文件放到任意静态托管即可运行。
 
 浏览器禁用本地存储时，倒计时仍会运行，主题选择保留到本页刷新为止。
+
+## 管理个人目标
+
+点右上角「新建倒计时」，输入名称和设备本地时间。最多保留 20 个自定义目标。底部菜单可以切换目标或返回新年倒计时，「编辑」支持改名、改期和删除。时间按固定时刻保存，进度从创建时间开始计算。到期后可以保留或重新设置。新年倒计时会在跨年祝福显示 10 秒后转向下一年。
+
+浏览器使用 `countdown-events-v1` 保存目标和上次选择。存储不可用时仍可在当前标签页操作。运行 `npm run build` 生成单文件 `dist/countdown.html`，可离线直接打开，文件不含个人目标。
 
 ## 功能特性
 
@@ -44,13 +50,13 @@ python -m http.server 8000
 const CONFIG = CountdownTime.createYearConfig();
 ```
 
-如需固定活动日期，可把这一行改为普通对象，并保留原有字段。`createYearConfig()` 生成的字段如下：
+如需为所有访问者固定活动日期，可把这一行改为普通对象，并设置 `annual: false`。`createYearConfig()` 生成的字段如下：
 
 | 字段 | 默认值 | 作用 |
 | ---- | ------ | ---- |
 | `title` | `` `${targetYear} 新年倒计时` `` | 页面顶部标题。 |
 | `targetDate` | `` `${targetYear}-01-01T00:00:00` `` | 倒计时的目标时间。 |
-| `message` | `` `距离 ${targetYear} 年还有` `` | 倒计时进行中显示的文案。 |
+| `message` | `` `${currentYear} 年度进度` `` | 倒计时进行中显示的文案。 |
 | `completedMessage` | 含目标年份的庆祝文案 | 到达目标时间后显示的文案。 |
 | `defaultTheme` | `'gradient'` | `localStorage` 中没有记录时使用的初始主题。 |
 | `showSeconds` | `true` | 设为 `false` 时隐藏秒数。 |
@@ -67,6 +73,9 @@ const CONFIG = CountdownTime.createYearConfig();
 index.html               页面结构与脚本引用
 css/styles.css           渐变与浅色主题样式
 js/time-utils.js         日期纯函数（年度配置、剩余时间、进度）
+js/events.js             目标验证与状态管理
+js/manager.js            目标编辑与切换
+scripts/build.mjs        离线 HTML 打包
 js/config.js             当前配置
 js/countdown.js          DOM 更新、主题切换与计时器
 test/

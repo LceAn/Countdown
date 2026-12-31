@@ -10,7 +10,8 @@ test('blocked storage keeps the clock and manual theme switching usable', () => 
     const document = {
         getElementById(id) {
             if (!elements.has(id)) elements.set(id, {
-                style: {}, addEventListener(type, fn) { this[type] = fn; },
+                style: { setProperty() {} }, parentElement: {}, classList: { toggle() {} },
+                addEventListener(type, fn) { this[type] = fn; },
             });
             return elements.get(id);
         },

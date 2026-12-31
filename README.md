@@ -16,6 +16,12 @@ Countdown is a single static page built with plain HTML, CSS and JavaScript. It 
 
 If the browser blocks local storage, the clock still runs. Theme changes then last until the page reloads.
 
+## Personal countdowns
+
+Choose **新建倒计时** to save up to 20 targets in this browser. Enter the target in device-local time. Each event is stored as an instant and progress begins when you create it. Use the bottom selector to switch targets or return to New Year. **编辑** lets you rename, reschedule or delete a custom event. Expired events remain available. The annual clock shows the New Year greeting for ten seconds before moving to the next year.
+
+Storage key `countdown-events-v1` holds the events and selection. If storage is unavailable the current tab stays usable. For a standalone copy run `npm run build` and open `dist/countdown.html`. The export contains only the app. No personal countdowns are embedded.
+
 ## Features
 
 - The target date is generated from the browser's current year, so the countdown rolls over to the next year automatically.
@@ -50,7 +56,7 @@ To pin a fixed event date, replace the call with a plain object that keeps the s
 | --- | ------- | ------- |
 | `title` | `` `${targetYear} 新年倒计时` `` | Heading shown at the top of the page. |
 | `targetDate` | `` `${targetYear}-01-01T00:00:00` `` | The moment the countdown counts down to. |
-| `message` | `` `距离 ${targetYear} 年还有` `` | Text shown while the countdown is running. |
+| `message` | `` `${currentYear} 年度进度` `` | Text shown while the countdown is running. |
 | `completedMessage` | celebration text for the target year | Text shown once the target time is reached. |
 | `defaultTheme` | `'gradient'` | Initial theme when nothing is stored in `localStorage`. |
 | `showSeconds` | `true` | Set to `false` to hide the seconds unit. |
@@ -67,6 +73,9 @@ Date logic lives in `js/time-utils.js` as pure functions (`createYearConfig`, `c
 index.html               Page markup and script includes
 css/styles.css           Gradient and light theme styles
 js/time-utils.js         Pure date helpers (year config, remaining time, progress)
+js/events.js             Local target validation and storage model
+js/manager.js            Event editor and selector
+scripts/build.mjs        Optional offline HTML exporter
 js/config.js             Active configuration
 js/countdown.js          DOM updates, theme toggle and timer
 test/

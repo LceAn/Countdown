@@ -15,9 +15,10 @@
         const currentYear = now.getFullYear();
         const targetYear = currentYear + 1;
         return {
+            annual: true,
             title: `${targetYear} 新年倒计时`,
             targetDate: yearStart(targetYear),
-            message: `距离 ${targetYear} 年还有`,
+            message: `${currentYear} 年度进度`,
             completedMessage: `🎉 ${targetYear} 年已经到来！`,
             defaultTheme: 'gradient',
             showSeconds: true,
@@ -29,8 +30,16 @@
         };
     }
 
+    function resolveAnnual(config, now) {
+        // Keep the greeting visible for ten seconds, then follow the current year.
+        if (!config.annual || +now < +new Date(config.targetDate) + 10000) return config;
+        return { ...config, ...createYearConfig(now), showSeconds: config.showSeconds,
+            showProgress: config.showProgress, defaultTheme: config.defaultTheme };
+    }
+
     function calculateRemaining(current, target) {
-        const difference = new Date(target).getTime() - new Date(current).getTime();
+        const delta = new Date(target).getTime() - new Date(current).getTime();
+        const difference = Math.ceil(delta / 1000) * 1000;
         if (!Number.isFinite(difference)) {
             throw new TypeError('倒计时时间格式无效');
         }
@@ -56,5 +65,5 @@
         return Math.min(100, Math.max(0, ((currentTime - startTime) / (endTime - startTime)) * 100));
     }
 
-    return { createYearConfig, calculateRemaining, calculateProgress };
+    return { createYearConfig, resolveAnnual, calculateRemaining, calculateProgress };
 }));

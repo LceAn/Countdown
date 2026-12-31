@@ -1,60 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>倒计时 - Countdown</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Countdown · 倒计时</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <div class="container">
-        <header class="header">
-            <h1 id="title">加载中...</h1>
-            <p id="subtitle" class="subtitle">倒计时进行中</p>
-        </header>
-
-        <main class="main-content">
-            <div class="countdown-wrapper">
-                <div class="countdown">
-                    <div class="time-unit">
-                        <span id="days" class="number">00</span>
-                        <span class="label">天</span>
-                    </div>
-                    <div class="time-unit">
-                        <span id="hours" class="number">00</span>
-                        <span class="label">小时</span>
-                    </div>
-                    <div class="time-unit">
-                        <span id="minutes" class="number">00</span>
-                        <span class="label">分钟</span>
-                    </div>
-                    <div class="time-unit">
-                        <span id="seconds" class="number">00</span>
-                        <span class="label">秒</span>
-                    </div>
-                </div>
-
-                <div id="progress-container" class="progress-container">
-                    <div class="progress-bar">
-                        <div id="progress-fill" class="progress-fill"></div>
-                    </div>
-                    <span id="progress-percent" class="progress-percent">0%</span>
-                </div>
-
-                <div id="message" class="message"></div>
-            </div>
-        </main>
-
-        <footer class="footer">
-            <p>Made with ❤️ by LceAn</p>
-            <div class="theme-toggle">
-                <button id="theme-btn" class="theme-btn" title="切换主题">🌙</button>
-            </div>
-        </footer>
+    <div class="sky" aria-hidden="true">
+        <svg class="range" viewBox="0 0 1600 340" preserveAspectRatio="none">
+            <path fill="var(--far)" d="M0 80 90 113 194 94 261 126 306 119 411 165 494 157 580 186 644 170 740 195 796 184 863 205 963 167 1071 146 1090 154 1190 109 1234 118 1320 74 1390 88 1534 36 1600 59V340H0Z"/>
+            <path fill="var(--ridge)" d="M0 75 125 114 167 110 248 126 378 193 489 192 570 223 660 212 778 235 857 218 961 190 1030 193 1160 170 1250 133 1346 149 1414 160 1556 101 1600 92V340H0Z"/>
+            <path fill="var(--middle)" d="M0 122 80 144 160 141 241 179 355 209 442 201 500 222 574 245 705 239 754 262 906 248 996 225 1101 224 1225 189 1329 182 1447 147 1600 128V340H0Z"/>
+            <path fill="var(--near)" d="M0 184 77 170 148 190 242 222 350 231 488 264 590 258 746 282 852 281 970 261 1045 275 1194 239 1321 205 1376 220 1441 194 1519 200 1600 161V340H0Z"/>
+        </svg>
     </div>
-
+    <header>
+        <div class="brand">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 23a14 14 0 1 1 26 0M11 23a8 8 0 1 1 14 0M2 24h32M8 29h20M15 34h6"/></svg>
+            <span>Countdown</span>
+        </div>
+        <div class="controls">
+            <button id="theme-btn" aria-label="切换主题" class="icon">
+                <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>
+            </button>
+            <button id="new-event" class="primary">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>新建倒计时
+            </button>
+        </div>
+    </header>
+    <main>
+        <p id="subtitle"></p>
+        <h1 id="title">倒计时</h1>
+        <div class="countdown" role="timer" aria-label="剩余时间">
+            <div><span id="days" class="number">00</span><span>天</span></div>
+            <div><span id="hours" class="number">00</span><span>小时</span></div>
+            <div><span id="minutes" class="number">00</span><span>分钟</span></div>
+            <div><span id="seconds" class="number">00</span><span>秒</span></div>
+        </div>
+        <div class="progress">
+            <span id="message" role="status"></span>
+            <div id="progress-container">
+                <div class="track"><div id="progress-fill"></div></div>
+                <span id="progress-percent"></span>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <div class="switcher">
+            <label for="event-select">我的倒计时 <span id="count"></span></label>
+            <select id="event-select"><option>新年倒计时</option></select>
+            <button id="edit-event" hidden>编辑</button>
+        </div>
+        <span id="temporary" role="status" hidden>本地存储不可用，改动仅在本页有效</span>
+        <a href="https://github.com/LceAn/Countdown" rel="noreferrer">LceAn ↗</a>
+    </footer>
+    <dialog id="editor" aria-labelledby="editor-title">
+        <form id="event-form">
+            <h2 id="editor-title">新建倒计时</h2>
+            <label>名称<input id="event-name" placeholder="例如，春日旅行" required maxlength="36" autocomplete="off"></label>
+            <label>目标时间<input type="datetime-local" id="event-date" required max="9999-12-31T23:59"></label>
+            <p>按设备本地时间输入。目标只保存在此浏览器，最多 20 个。</p>
+            <p id="event-error" role="alert"></p>
+            <div class="actions">
+                <button id="delete-event" type="button" hidden>删除</button>
+                <button id="cancel" type="button">取消</button>
+                <button id="save-event" class="primary">保存</button>
+            </div>
+        </form>
+    </dialog>
     <script src="js/time-utils.js"></script>
     <script src="js/config.js"></script>
+    <script src="js/events.js"></script>
     <script src="js/countdown.js"></script>
+    <script src="js/manager.js"></script>
 </body>
 </html>
